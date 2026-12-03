@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couch Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<video id="cam" playsinline muted></video>
+<canvas id="game"></canvas>
+
+<section class="screen on" id="home">
+  <div class="homeIn">
+    <h1><span class="p1c">Couch</span> <span class="p2c">Games</span></h1>
+    <p class="lead">Two players, one webcam. Stand side by side: whoever is on the left of the screen is Player 1, on the right is Player 2.</p>
+    <div class="names">
+      <label class="nm p1"><span>Player 1 (left)</span><input id="n1" maxlength="12" value="Player 1" autocomplete="off"></label>
+      <span class="vs">VS</span>
+      <label class="nm p2"><span>Player 2 (right)</span><input id="n2" maxlength="12" value="Player 2" autocomplete="off"></label>
+    </div>
+    <div class="modes" id="modes">
+      <button class="big" id="camBtn" data-dwell>Start the camera</button>
+      <button class="ghost" id="kbBtn" data-dwell>No camera? Keyboard &amp; touch</button>
+    </div>
+    <p class="status" id="status"></p>
+    <div class="games" id="games"></div>
+    <button class="party" id="partyBtn" data-dwell>Party: play all 5, crown a champion</button>
+    <p class="tip">With the camera on, hold your hand over a button for a second to press it. Everything runs in your browser; the camera picture never leaves your computer.</p>
+  </div>
+</section>
+
+<section class="screen" id="howto">
+  <div class="card">
+    <div class="gIcon" id="hIcon"></div>
+    <h2 id="hTitle"></h2>
+    <ul id="hList"></ul>
+    <p class="keys" id="hKeys"></p>
+    <div class="row"><button class="big" id="goBtn" data-dwell>Play!</button><button class="ghost" id="backBtn" data-dwell>Back</button></div>
+  </div>
+</section>
+
+<section class="screen" id="result">
+  <div class="card">
+    <div class="crown" id="rCrown"></div>
+    <h2 id="rTitle"></h2>
+    <p id="rSub"></p>
+    <div class="tally" id="rTally"></div>
+    <div class="row"><button class="big" id="nextBtn" data-dwell>Play again</button><button class="ghost" id="menuBtn" data-dwell>Menu</button></div>
+  </div>
+</section>
+
+<div class="hud" id="hud"><button id="quitBtn" data-dwell>Menu</button><button id="soundBtn" aria-label="Sound">🔊</button></div>
+<canvas id="cursor"></canvas>
+
+<script src="core.js"></script>
+<script src="hands.js"></script>
+<script src="games/hockey.js"></script>
+<script src="games/draw.js"></script>
+<script src="games/fruit.js"></script>
+<script src="games/rps.js"></script>
+<script src="games/pump.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
