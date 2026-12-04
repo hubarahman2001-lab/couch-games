@@ -13,7 +13,7 @@ Five head-to-head party games for **two players and one webcam**. Stand side by 
 | **Balloon Pump** | Open and close your fist as fast as you can to pump your balloon. It leaks, so keep going. First to pop wins. |
 | **Shadow Play** | Your body becomes a shadow on a lamp-lit wall. Glowing critters drop from the ceiling, land on your shadow and walk along it. Every second one rides on your half scores a point (golden ones score triple). Uses MediaPipe Selfie Segmentation; without a camera your hand makes a shadow puppet. |
 
-**Party mode** plays all five in a row and crowns a champion.
+**Party mode** plays all six in a row and crowns a champion.
 
 ## Good to know
 
