@@ -27,7 +27,7 @@ function howto(id) {
   names(); audio();
   const g = CG.games.find(x => x.id === id);
   pending = g;
-  $('hIcon').innerHTML = ICONS[g.id]; $('hTitle').textContent = (CG.party ? 'Game ' + (CG.party.i + 1) + ' of 5: ' : '') + g.name;
+  $('hIcon').innerHTML = ICONS[g.id]; $('hTitle').textContent = (CG.party ? 'Game ' + (CG.party.i + 1) + ' of ' + CG.party.order.length + ': ' : '') + g.name;
   $('hList').innerHTML = g.howto.map(x => `<li>${x}</li>`).join('');
   $('hKeys').textContent = CG.mode === 'camera' ? 'Stand far enough back that your hand stays on screen. Player 1 on the left, Player 2 on the right.' : g.keys;
   show('howto');
@@ -53,7 +53,7 @@ CG.end = (winner, score) => {
     $('nextBtn').textContent = 'New party';
     CG.party = null; CG.lastParty = true;
   } else {
-    $('rCrown').textContent = P ? 'Game ' + P.i + ' of 5' : g.name;
+    $('rCrown').textContent = P ? 'Game ' + P.i + ' of ' + P.order.length : g.name;
     $('rTitle').innerHTML = winner < 0 ? 'A draw!' : `<span class="${winner ? 'p2c' : 'p1c'}">${esc(CG.names[winner])}</span> wins!`;
     $('rSub').textContent = score || '';
     $('nextBtn').textContent = P ? 'Next game: ' + CG.games.find(x => x.id === P.order[P.i]).name : 'Play again';

@@ -271,6 +271,7 @@ function drawConfetti(dt) {
 }
 // simple line icons for the game cards (no emoji)
 const ICONS = {
+  shadow: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="6"/><path d="M8 44c0-10 5-17 12-17s12 7 12 17"/><circle cx="36" cy="20" r="4" fill="currentColor"/><path d="M33 15l-1-4M39 15l1-4"/></svg>',
   hockey: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="4" y="10" width="40" height="28" rx="6"/><path d="M24 10v28"/><circle cx="14" cy="24" r="5"/><circle cx="34" cy="24" r="5"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg>',
   draw: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/><path d="M18 4h12"/></svg>',
   fruit: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="22" cy="28" r="14"/><path d="M22 14c0-5 3-8 8-9"/><path d="M6 40L42 8"/></svg>',
