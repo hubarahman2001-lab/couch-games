@@ -11,7 +11,7 @@ Five head-to-head party games for **two players and one webcam**. Stand side by 
 | **Fruit Frenzy** | Fruit flies up on your side. Swipe your finger fast to slice it; bombs cost 3 points. 40 seconds. |
 | **Rock Paper Scissors** | Both make a fist, count along, and throw on SHOOT!. First to 3. |
 | **Balloon Pump** | Open and close your fist as fast as you can to pump your balloon. It leaks, so keep going. First to pop wins. |
-- **Shadow Play**: your body becomes a shadow on a lamp-lit wall. Little glowing critters drop from the ceiling, land on your shadow and walk along it. Every second a critter rides on your half scores a point (golden ones score triple). Uses MediaPipe Selfie Segmentation (free, in the browser); without a camera, your hand makes a round shadow puppet.
+| **Shadow Play** | Your body becomes a shadow on a lamp-lit wall. Glowing critters drop from the ceiling, land on your shadow and walk along it. Every second one rides on your half scores a point (golden ones score triple). Uses MediaPipe Selfie Segmentation; without a camera your hand makes a shadow puppet. |
 
 **Party mode** plays all five in a row and crowns a champion.
 
