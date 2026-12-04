@@ -120,6 +120,7 @@ const SFX = {
 function txt(s, x, y, size, col, align, font) {
   ctx.font = `${size}px ${font || "'Lilita One', Nunito, sans-serif"}`;
   ctx.fillStyle = col || '#fff'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  if (size >= 40) { ctx.save(); ctx.shadowBlur = 0; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(4, size * .09); ctx.strokeStyle = 'rgba(8,6,24,.85)'; ctx.strokeText(s, x, y); ctx.restore(); }
   ctx.fillText(s, x, y);
 }
 function fitTxt(s, x, y, size, col, maxW, font) {
@@ -130,11 +131,67 @@ function fitTxt(s, x, y, size, col, maxW, font) {
 // where big messages go: under the names and scores
 const msgY = () => Math.max(CG.H * .22, clamp(CG.W / 26, 20, 46) * 4);
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+// ---------- glow + colour helpers ----------
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = amt < 0 ? 0 : 255, k = Math.abs(amt);
+  r = Math.round(r + (f - r) * k); g = Math.round(g + (f - g) * k); b = Math.round(b + (f - b) * k);
+  return `rgb(${r},${g},${b})`;
+}
+function glow(col, blur) { ctx.shadowColor = col; ctx.shadowBlur = blur; }
+function noGlow() { ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; }
+// ---------- the living-room arcade backdrop: two-tone night, drifting light, a neon floor grid ----------
+const STARS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .62, r: Math.random() * 1.6 + .4, p: Math.random() * 6 }));
+const ORBS = Array.from({ length: 6 }, (_, k) => ({ side: k % 2, x: Math.random(), y: Math.random() * .7, r: .18 + Math.random() * .22, sp: .05 + Math.random() * .08, p: Math.random() * 6 }));
+function drawBackdrop(t, dim) {
+  const W = CG.W, H = CG.H;
+  const bg = ctx.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, '#0a1838'); bg.addColorStop(.5, '#0b0a1f'); bg.addColorStop(1, '#2b1209');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // drifting coloured light
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ORBS.forEach(o => {
+    const x = (o.side ? .5 : 0) * W + (.12 + .76 * ((Math.sin(t * o.sp + o.p) + 1) / 2)) * W / 2;
+    const y = (o.y + Math.cos(t * o.sp * 1.3 + o.p) * .06) * H, r = o.r * Math.max(W, H) * .5;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const c = o.side ? '255,138,43' : '47,180,255';
+    g.addColorStop(0, `rgba(${c},${.16 * dim})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+  ctx.restore();
+  // twinkling stars
+  ctx.fillStyle = '#fff';
+  STARS.forEach(s => { ctx.globalAlpha = (.25 + .45 * (Math.sin(t * 1.7 + s.p) + 1) / 2) * dim; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  // neon floor grid with perspective
+  const hz = H * .66;
+  const fl = ctx.createLinearGradient(0, hz, 0, H);
+  fl.addColorStop(0, 'rgba(120,90,255,0)'); fl.addColorStop(1, `rgba(120,90,255,${.10 * dim})`);
+  ctx.fillStyle = fl; ctx.fillRect(0, hz, W, H - hz);
+  ctx.save(); ctx.lineWidth = 1.5;
+  for (let k = 0; k < 9; k++) {
+    const f = ((k + (t * .35) % 1) / 9), y = hz + (H - hz) * f * f;
+    ctx.strokeStyle = `rgba(160,130,255,${(.05 + .22 * f) * dim})`;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let k = -12; k <= 12; k++) {
+    ctx.strokeStyle = `rgba(160,130,255,${.12 * dim})`;
+    ctx.beginPath(); ctx.moveTo(W / 2 + k * W * .02, hz); ctx.lineTo(W / 2 + k * W * .16, H); ctx.stroke();
+  }
+  ctx.restore();
+  // soft vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
 // the middle line and the two names along the top
 function drawSplit(alpha) {
   const W = CG.W, H = CG.H;
   ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([14, 12]); ctx.lineWidth = 3;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(255,210,63,.0)'); g.addColorStop(.25, 'rgba(255,210,63,.75)'); g.addColorStop(.75, 'rgba(255,210,63,.75)'); g.addColorStop(1, 'rgba(255,210,63,0)');
+  ctx.strokeStyle = g; ctx.setLineDash([14, 12]); ctx.lineDashOffset = -CG.t * 30; ctx.lineWidth = 3;
+  glow('rgba(255,210,63,.9)', 12);
   ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
 }
@@ -142,10 +199,24 @@ function drawNames(scores, sub) {
   const W = CG.W, s = clamp(W / 26, 20, 46);
   [0, 1].forEach(i => {
     const x = i ? W * .75 : W * .25;
+    ctx.save(); glow(CG.cols[i], 18);
     fitTxt(CG.names[i], x, s * .9, s * .62, CG.cols[i], W * .4);
-    if (scores) txt(String(scores[i]), x, s * 2.1, s * 1.5, '#fff');
+    ctx.restore();
+    if (scores) {
+      ctx.save(); ctx.font = `${s * 1.5}px 'Lilita One', Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6; ctx.strokeStyle = shade(CG.cols[i], -.55); ctx.lineJoin = 'round'; ctx.strokeText(String(scores[i]), x, s * 2.15);
+      glow(CG.cols[i], 22); ctx.fillStyle = '#fff'; ctx.fillText(String(scores[i]), x, s * 2.15);
+      ctx.restore();
+    }
   });
-  if (sub) fitTxt(sub, W / 2, s * .9, s * .5, '#ffd23f', W * .3);
+  if (sub) {
+    ctx.save(); ctx.font = `${s * .5}px 'Lilita One', Nunito, sans-serif`;
+    const w = Math.min(W * .3, ctx.measureText(sub).width + s * 1.2), h = s * .95;
+    rr(W / 2 - w / 2, s * .9 - h / 2, w, h, h / 2); ctx.fillStyle = 'rgba(13,11,31,.85)'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,210,63,.8)'; ctx.stroke();
+    ctx.restore();
+    fitTxt(sub, W / 2, s * .92, s * .5, '#ffd23f', W * .28);
+  }
 }
 // a player's hand marker: ring at the palm, dot at the fingertip, filled when it's a fist
 function drawHand(p, opts) {
@@ -154,7 +225,7 @@ function drawHand(p, opts) {
   const c = CG.cols[p.i], r = opts.r || clamp(CG.W / 40, 18, 34);
   ctx.save();
   ctx.lineWidth = 5; ctx.strokeStyle = c; ctx.fillStyle = c;
-  ctx.globalAlpha = .9;
+  ctx.globalAlpha = .95; glow(c, 16);
   ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
   if (p.fist) ctx.fill(); else ctx.stroke();
   if (opts.tip) { ctx.beginPath(); ctx.arc(p.tx, p.ty, 7, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
@@ -165,7 +236,16 @@ function drawShape(shape, x, y, size, col, flip) {
   ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
   const s = size / 100;
   ctx.scale(s, s);
-  ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+  const hex = col[0] === '#';
+  if (hex) {
+    const pd = ctx.createRadialGradient(0, 80, 0, 0, 80, 95);
+    pd.addColorStop(0, col + '66'); pd.addColorStop(1, col + '00');
+    ctx.fillStyle = pd; ctx.beginPath(); ctx.ellipse(0, 80, 95, 20, 0, 0, 7); ctx.fill();
+    const gr = ctx.createLinearGradient(0, -110, 0, 60);
+    gr.addColorStop(0, shade(col, .35)); gr.addColorStop(1, col);
+    ctx.fillStyle = gr; ctx.strokeStyle = shade(col, -.5); ctx.shadowColor = col; ctx.shadowBlur = 28;
+  } else { ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,.35)'; }
+  ctx.lineWidth = 5; ctx.lineJoin = 'round';
   const finger = (fx, fy, w, h, ang) => { ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang || 0); rr(-w / 2, -h, w, h, w / 2); ctx.fill(); ctx.stroke(); ctx.restore(); };
   if (shape === 'paper') { [-33, -12, 10, 31].forEach((fx, k) => finger(fx, -18, 19, [52, 62, 58, 46][k], [-.12, -.04, .04, .12][k])); finger(-46, 18, 20, 44, -.95); }
   else if (shape === 'scissors') { finger(-14, -18, 20, 64, -.22); finger(10, -18, 20, 64, .22); }
@@ -174,14 +254,19 @@ function drawShape(shape, x, y, size, col, flip) {
   if (shape !== 'paper') { rr(-50, -6, 34, 22, 11); ctx.fill(); ctx.stroke(); }
   ctx.restore();
 }
-// confetti
+// confetti (drawn on the top layer so it shows over the result card)
 const confetti = [];
-function burst(x, y, col, n) { for (let k = 0; k < (n || 40); k++) confetti.push({ x: x, y: y, vx: rand(-320, 320), vy: rand(-520, -120), r: rand(4, 9), c: Math.random() < .5 ? col : '#ffd23f', life: rand(1, 1.8), a: rand(0, 6) }); }
+const CONF_COLS = ['#ffd23f', '#ffffff', '#ff5fa2', '#7dffb0'];
+function burst(x, y, col, n) { for (let k = 0; k < (n || 40); k++) confetti.push({ x: x, y: y, vx: rand(-360, 360), vy: rand(-620, -140), r: rand(4, 10), c: Math.random() < .45 ? col : CONF_COLS[k % 4], life: rand(1.4, 2.4), a: rand(0, 6), spin: rand(4, 12), star: Math.random() < .18 }); }
 function drawConfetti(dt) {
+  const c2 = cctx;
   for (let k = confetti.length - 1; k >= 0; k--) {
     const c = confetti[k]; c.life -= dt; if (c.life <= 0) { confetti.splice(k, 1); continue; }
-    c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += dt * 8;
-    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a); ctx.fillStyle = c.c; ctx.globalAlpha = Math.min(1, c.life); ctx.fillRect(-c.r, -c.r / 2, c.r * 2, c.r); ctx.restore();
+    c.vy += 820 * dt; c.vx *= Math.pow(.6, dt); c.x += c.vx * dt; c.y += c.vy * dt; c.a += dt * c.spin;
+    c2.save(); c2.translate(c.x, c.y); c2.rotate(c.a); c2.globalAlpha = Math.min(1, c.life * 1.5); c2.fillStyle = c.c;
+    if (c.star) { c2.shadowColor = c.c; c2.shadowBlur = 10; c2.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? c.r * .4 : c.r; c2.lineTo(Math.cos(i * .785) * r, Math.sin(i * .785) * r); } c2.fill(); }
+    else { c2.scale(1, Math.abs(Math.cos(c.a * 1.3)) + .15); c2.fillRect(-c.r, -c.r / 2, c.r * 2, c.r); }
+    c2.restore();
   }
 }
 // simple line icons for the game cards (no emoji)

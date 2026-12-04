@@ -5,7 +5,7 @@ CG.games.push({
   id: 'hockey', name: 'Air Hockey', blurb: 'Your hand is the paddle. First to 7.',
   howto: ['Move your hand to move your paddle. You can only use your half of the table.', 'Hit the puck into the goal on the other side.', 'Fast hand = fast shot.', 'First to 7 goals wins.'],
   keys: 'Keyboard: Player 1 W A S D, Player 2 arrow keys. Touch: drag on your half.',
-  start() { this.s = [0, 0]; this.mal = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; this.trail = []; this.resize(); this.serve(Math.random() < .5 ? 0 : 1); this.msg = 3; },
+  start() { this.s = [0, 0]; this.mal = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; this.trail = []; this.sparks = []; this.shock = []; this.resize(); this.serve(Math.random() < .5 ? 0 : 1); this.msg = 3; },
   resize() {
     const W = CG.W, H = CG.H;
     this.m = Math.max(16, Math.min(W, H) * .04);
@@ -38,14 +38,14 @@ CG.games.push({
       const h = dt / steps;
       p.x += p.vx * h; p.y += p.vy * h;
       p.vx *= Math.pow(.62, h); p.vy *= Math.pow(.62, h);
-      if (p.y < g.top + g.pr) { p.y = g.top + g.pr; p.vy = Math.abs(p.vy); SFX.wall(); }
-      if (p.y > g.bot - g.pr) { p.y = g.bot - g.pr; p.vy = -Math.abs(p.vy); SFX.wall(); }
+      if (p.y < g.top + g.pr) { p.y = g.top + g.pr; p.vy = Math.abs(p.vy); SFX.wall(); g.spark(p.x, g.top, '#ffffff', 4); }
+      if (p.y > g.bot - g.pr) { p.y = g.bot - g.pr; p.vy = -Math.abs(p.vy); SFX.wall(); g.spark(p.x, g.bot, '#ffffff', 4); }
       const inGoal = Math.abs(p.y - cy) < g.gh / 2;
       if (p.x < g.L + g.pr && !inGoal) { p.x = g.L + g.pr; p.vx = Math.abs(p.vx); SFX.wall(); }
       if (p.x > g.R - g.pr && !inGoal) { p.x = g.R - g.pr; p.vx = -Math.abs(p.vx); SFX.wall(); }
       if (p.x < g.L - g.pr || p.x > g.R + g.pr) {
         const scorer = p.x < g.L ? 1 : 0;
-        g.s[scorer]++; SFX.goal(); burst(scorer ? g.L : g.R, cy, CG.cols[scorer], 50);
+        g.s[scorer]++; SFX.goal(); burst(scorer ? g.L : g.R, cy, CG.cols[scorer], 70); g.shock.push({ x: scorer ? g.L : g.R, y: cy, t: 0, c: CG.cols[scorer] });
         if (g.s[scorer] >= 7) { CG.end(scorer, g.s[0] + ' – ' + g.s[1]); return; }
         g.serve(scorer ? 0 : 1); return;
       }
@@ -56,37 +56,95 @@ CG.games.push({
           const nx = dx / d, ny = dy / d;
           p.x = m.x + nx * min; p.y = m.y + ny * min;
           const rv = (p.vx - m.vx) * nx + (p.vy - m.vy) * ny;
-          if (rv < 0) { p.vx -= 1.9 * rv * nx; p.vy -= 1.9 * rv * ny; SFX.hit(); }
+          if (rv < 0) { p.vx -= 1.9 * rv * nx; p.vy -= 1.9 * rv * ny; SFX.hit(); g.spark(p.x - nx * g.pr, p.y - ny * g.pr, CG.cols[g.mal.indexOf(m)], Math.min(14, 4 + Math.abs(rv) / 120)); }
           const sp = Math.hypot(p.vx, p.vy), max = Math.max(CG.W, CG.H) * 1.6;
           if (sp > max) { p.vx *= max / sp; p.vy *= max / sp; }
         }
       });
     }
-    g.trail.push({ x: p.x, y: p.y }); if (g.trail.length > 10) g.trail.shift();
+    g.trail.push({ x: p.x, y: p.y }); if (g.trail.length > 14) g.trail.shift();
   },
-  draw() {
-    const g = this, W = CG.W, cy = (g.top + g.bot) / 2;
-    // table
+  spark(x, y, c, n) { for (let k = 0; k < n; k++) { const a = rand(0, 6.28), v = rand(120, 420); this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, life: rand(.25, .5) }); } },
+  draw(dt) {
+    const g = this, W = CG.W, cy = (g.top + g.bot) / 2, h = g.bot - g.top;
+    dt = dt || 0.016;
+    // table: glossy ice with a neon rim that fades blue to orange
     ctx.save();
-    rr(g.L, g.top, g.R - g.L, g.bot - g.top, 26); ctx.fillStyle = 'rgba(20,40,80,.55)'; ctx.fill();
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(W / 2, g.top); ctx.lineTo(W / 2, g.bot); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W / 2, cy, (g.bot - g.top) * .15, 0, Math.PI * 2); ctx.stroke();
-    [0, 1].forEach(i => { ctx.fillStyle = CG.cols[i]; const x = i ? g.R - 4 : g.L - 6; ctx.fillRect(x, cy - g.gh / 2, 10, g.gh); });
+    rr(g.L, g.top, g.R - g.L, h, 28);
+    const ice = ctx.createLinearGradient(0, g.top, 0, g.bot);
+    ice.addColorStop(0, 'rgba(26,52,104,.92)'); ice.addColorStop(1, 'rgba(14,26,60,.92)');
+    ctx.fillStyle = ice; ctx.fill();
+    ctx.save(); ctx.clip();
+    // faint ice scratches and the air-hole grid
+    ctx.fillStyle = 'rgba(255,255,255,.07)';
+    const step = Math.max(22, h / 16);
+    for (let x = g.L + step / 2; x < g.R; x += step) for (let y = g.top + step / 2; y < g.bot; y += step) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); }
+    const sheen = ctx.createLinearGradient(g.L, g.top, g.R, g.bot);
+    sheen.addColorStop(0, 'rgba(255,255,255,.08)'); sheen.addColorStop(.45, 'rgba(255,255,255,0)'); sheen.addColorStop(.55, 'rgba(255,255,255,.05)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen; ctx.fillRect(g.L, g.top, g.R - g.L, h);
+    // tinted halves
+    ctx.fillStyle = 'rgba(47,180,255,.05)'; ctx.fillRect(g.L, g.top, W / 2 - g.L, h);
+    ctx.fillStyle = 'rgba(255,138,43,.05)'; ctx.fillRect(W / 2, g.top, g.R - W / 2, h);
     ctx.restore();
+    const rim = ctx.createLinearGradient(g.L, 0, g.R, 0);
+    rim.addColorStop(0, CG.cols[0]); rim.addColorStop(.5, '#b9a8ff'); rim.addColorStop(1, CG.cols[1]);
+    ctx.lineWidth = 6; ctx.strokeStyle = rim; glow('#8f7dff', 20); ctx.stroke();
+    // centre line, circle, face-off dots, goal creases
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,210,63,.55)'; glow('rgba(255,210,63,.8)', 10);
+    ctx.beginPath(); ctx.moveTo(W / 2, g.top); ctx.lineTo(W / 2, g.bot); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, cy, h * .15, 0, Math.PI * 2); ctx.stroke();
+    [0, 1].forEach(i => {
+      const gx = i ? g.R : g.L, c = CG.cols[i];
+      ctx.strokeStyle = c; glow(c, 16); ctx.lineWidth = 3; ctx.globalAlpha = .7;
+      ctx.beginPath(); ctx.arc(gx, cy, g.gh * .62, i ? Math.PI / 2 : -Math.PI / 2, i ? Math.PI * 1.5 : Math.PI / 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      // goal mouth glow
+      const mg = ctx.createLinearGradient(gx, 0, gx + (i ? -40 : 40), 0);
+      mg.addColorStop(0, c); mg.addColorStop(1, 'rgba(0,0,0,0)');
+      noGlow(); ctx.fillStyle = mg; ctx.globalAlpha = .55 + Math.sin(CG.t * 4) * .15;
+      ctx.fillRect(i ? gx - 40 : gx, cy - g.gh / 2, 40, g.gh); ctx.globalAlpha = 1;
+      glow(c, 24); ctx.fillStyle = c; rr(i ? gx - 3 : gx - 7, cy - g.gh / 2, 10, g.gh, 5); ctx.fill();
+    });
+    ctx.restore();
+    // goal shockwaves
+    g.shock = g.shock.filter(s => (s.t += dt) < .7);
+    g.shock.forEach(s => { ctx.save(); ctx.globalAlpha = 1 - s.t / .7; ctx.lineWidth = 8 * (1 - s.t / .7) + 1; ctx.strokeStyle = s.c; glow(s.c, 30); ctx.beginPath(); ctx.arc(s.x, s.y, 30 + s.t * 500, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
     drawNames(g.s, 'First to 7');
-    // puck and trail
-    g.trail.forEach((t, k) => { ctx.globalAlpha = k / g.trail.length * .35; ctx.beginPath(); ctx.arc(t.x, t.y, g.pr, 0, Math.PI * 2); ctx.fillStyle = '#ffd23f'; ctx.fill(); });
-    ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(g.p.x, g.p.y, g.pr, 0, Math.PI * 2); ctx.fillStyle = '#ffd23f'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#7a5a00'; ctx.stroke();
-    // paddles
+    // puck trail: a tapered comet
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    g.trail.forEach((t, k) => { const f = k / g.trail.length; ctx.globalAlpha = f * .3; ctx.beginPath(); ctx.arc(t.x, t.y, g.pr * (.4 + f * .6), 0, Math.PI * 2); ctx.fillStyle = '#ffcf40'; ctx.fill(); });
+    ctx.restore();
+    // puck: glowing gold disc with a rim
+    ctx.save();
+    glow('#ffd23f', 26);
+    const pg = ctx.createRadialGradient(g.p.x - g.pr * .35, g.p.y - g.pr * .35, g.pr * .1, g.p.x, g.p.y, g.pr);
+    pg.addColorStop(0, '#fff6c8'); pg.addColorStop(.5, '#ffd23f'); pg.addColorStop(1, '#d99a00');
+    ctx.beginPath(); ctx.arc(g.p.x, g.p.y, g.pr, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+    noGlow(); ctx.lineWidth = 3; ctx.strokeStyle = '#8a6200'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(g.p.x, g.p.y, g.pr * .55, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(138,98,0,.6)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    // sparks
+    g.sparks = g.sparks.filter(sp => (sp.life -= dt) > 0);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    g.sparks.forEach(sp => { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= .9; sp.vy *= .9; ctx.strokeStyle = sp.c; ctx.globalAlpha = Math.min(1, sp.life * 3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(sp.x - sp.vx * .04, sp.y - sp.vy * .04); ctx.stroke(); });
+    ctx.restore();
+    // paddles: shadow, glossy dome, handle knob
     g.mal.forEach((m, i) => {
-      ctx.beginPath(); ctx.arc(m.x, m.y, g.mr, 0, Math.PI * 2); ctx.fillStyle = CG.cols[i]; ctx.fill();
-      ctx.beginPath(); ctx.arc(m.x, m.y, g.mr * .45, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+      const c = CG.cols[i];
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(m.x + 6, m.y + 10, g.mr, g.mr * .9, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
+      glow(c, 30);
+      const mg = ctx.createRadialGradient(m.x - g.mr * .3, m.y - g.mr * .35, g.mr * .1, m.x, m.y, g.mr);
+      mg.addColorStop(0, shade(c, .45)); mg.addColorStop(.7, c); mg.addColorStop(1, shade(c, -.35));
+      ctx.beginPath(); ctx.arc(m.x, m.y, g.mr, 0, Math.PI * 2); ctx.fillStyle = mg; ctx.fill();
+      noGlow(); ctx.lineWidth = 3; ctx.strokeStyle = shade(c, -.5); ctx.stroke();
+      const kg = ctx.createRadialGradient(m.x - g.mr * .15, m.y - g.mr * .2, 1, m.x, m.y, g.mr * .48);
+      kg.addColorStop(0, '#ffffff'); kg.addColorStop(1, shade(c, .25));
+      ctx.beginPath(); ctx.arc(m.x, m.y, g.mr * .45, 0, Math.PI * 2); ctx.fillStyle = kg; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = shade(c, -.4); ctx.stroke();
+      ctx.restore();
       if (!CG.P[i].has) fitTxt(CG.mode === 'camera' ? 'Show your hand' : 'Move to play', i ? W * .75 : W * .25, g.bot - 40, 22, '#fff', W * .4, 'Nunito');
     });
-    if (g.wait > 0 && g.msg > 0) fitTxt('Get ready!', W / 2, cy - (g.bot - g.top) * .3, 44, '#fff', W * .5);
+    if (g.wait > 0 && g.msg > 0) { ctx.save(); glow('#ffd23f', 24); fitTxt('Get ready!', W / 2, cy - h * .3, 48, '#fff', W * .5); ctx.restore(); }
   }
 });

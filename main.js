@@ -128,15 +128,13 @@ function frame() {
   const t = now(), dt = Math.min(.05, t - last); last = t; CG.t = t;
   readPlayers(dt);
   ctx.clearRect(0, 0, CG.W, CG.H);
-  const bg = ctx.createLinearGradient(0, 0, CG.W, 0);
-  bg.addColorStop(0, '#0c1a33'); bg.addColorStop(.5, '#0d0b1f'); bg.addColorStop(1, '#2a140b');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, CG.W, CG.H);
+  drawBackdrop(t, screen === 'play' ? .7 : 1);
   drawCamera(screen === 'play' ? .22 : .35);
   if (screen === 'play' && CG.game) { CG.game.update(dt); (CG.game || CG.over).draw(dt); }
   else if (screen === 'play' && CG.over) CG.over.draw(dt);
   else if (screen !== 'play') { drawSplit(.5); }
-  drawConfetti(dt);
   dwellStep(dt);
+  drawConfetti(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
