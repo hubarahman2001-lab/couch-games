@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= CORE: screen, players, sound, helpers =================
 // Two players share one screen, split down the middle: Player 1 on the left, Player 2 on the right.
 // Each player is { has, x, y (palm), tx, ty (fingertip), fist, shape, vx, vy }, whatever controls them

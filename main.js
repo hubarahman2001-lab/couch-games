@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= MENUS, PARTY MODE AND THE GAME LOOP =================
 'use strict';
 {

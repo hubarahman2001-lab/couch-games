@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= FRUIT FRENZY =================
 // Fruit flies up on both halves. Slice yours with a fast swipe of your fingertip. Bombs cost 3 points. 40 seconds.
 'use strict';

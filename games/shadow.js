@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= SHADOW PLAY =================
 // Your body becomes a shadow on a lamp-lit wall. Little glowing critters drop from the ceiling,
 // land on your shadow and walk along it. Keep them on your shadow to score; tip them off and they fall.

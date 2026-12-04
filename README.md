@@ -32,3 +32,9 @@ Five head-to-head party games for **two players and one webcam**. Stand side by 
 | `hands.js` | Camera and hand tracking: palm, fingertip, fist, rock/paper/scissors |
 | `main.js` | Menus, hover-to-press, party mode, the game loop |
 | `games/*.js` | One file per game |
+
+## Copyright
+
+© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.
+
+This is not open source. See [LICENSE](LICENSE).

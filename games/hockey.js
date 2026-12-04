@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= AIR HOCKEY =================
 // Your hand is your paddle, on your half of the table. Score in the other player's goal. First to 7.
 'use strict';

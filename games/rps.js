@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= ROCK PAPER SCISSORS SHOWDOWN =================
 // Both make a fist to start. Rock… Paper… Scissors… SHOOT! Both throw at once. First to 3.
 'use strict';

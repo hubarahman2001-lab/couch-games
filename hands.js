@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= CAMERA HANDS =================
 // MediaPipe Hands (free, runs in the browser) finds up to 4 hands in the webcam picture.
 // The picture is mirrored, so moving your hand right moves it right on screen.

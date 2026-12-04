@@ -1,3 +1,4 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // ================= QUICK DRAW =================
 // Both players hold a fist. Wait for it… on "DRAW!", open your hand. Fastest wins the round.
 // Open too early and you lose the round. First to 3.
