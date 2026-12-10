@@ -4,6 +4,8 @@
    COLOUR night #0d0b1f, player 1 #2fb4ff, player 2 #ff8a2b, accent #ffd23f
    TYPE Lilita One for titles and scores, Nunito for the rest
    LAYOUT full-screen canvas; menus are cards in the middle, big enough to read from 3 metres */
+@font-face{font-family:'Lilita One';src:url(fonts/lilita-one.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:200 1000;src:url(fonts/nunito.woff2) format('woff2');font-display:swap}
 :root{--bg:#0d0b1f;--ink:#fff;--p1:#2fb4ff;--p2:#ff8a2b;--gold:#ffd23f;--card:#1b1838;--line:#34306a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
