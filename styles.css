@@ -71,3 +71,6 @@ h1 .p2c{text-shadow:0 0 28px rgba(255,138,43,.75),0 6px 0 #7a3a0b}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){.hud{top:auto;bottom:12px}}
 @media(max-width:560px){.names{flex-direction:column}.nm input{width:min(260px,80vw)}.vs{font-size:24px}}
+
+/* no visible scroll bars (scrolling still works) */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
